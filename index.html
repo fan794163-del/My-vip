@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MR, TRADER VIP</title>
+    <style>
+    /* জেনারেল সেটিংস - সব একসাথে */
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: sans-serif; touch-action: none; background: #000; }
+    iframe { width: 100%; height: 100%; border: none; position: absolute; top: 0; left: 0; z-index: 1; }
+
+    /* ভাসমান কার্ড (MR. TRADER VIP) */
+    .card { 
+        position: absolute; top: 50px; left: 20px; padding: 8px; background: #0f0f0f; 
+        width: 140px; text-align: center; border-radius: 12px; color: #ffffff;
+        box-shadow: 0 0 15px rgba(0,0,0,0.9); cursor: move; z-index: 9999;
+        touch-action: none; user-select: none;
+    }
+    .card::before {
+        content: ''; position: absolute; top: -2px; left: -2px; right: -2px; bottom: -2px;
+        border-radius: 14px; background: linear-gradient(45deg, red, blue, green, yellow, cyan, red);
+        background-size: 400%; z-index: -1; animation: animate 5s linear infinite;
+    }
+    @keyframes animate { 0% { background-position: 0 0; } 100% { background-position: 400% 0; } }
+    .timer { font-size: 13px; font-weight: bold; color: #ff0000; }
+    .title { font-weight: bold; font-size: 12px; color: #ffffff; margin-top: 2px; }
+    .period-box { border: 1px solid #333; padding: 3px; border-radius: 5px; margin: 5px 0; font-size: 10px; cursor: pointer; background: #1a1a1a; color: #fff; }
+    .big-small { font-size: 20px; font-weight: bold; color: #00ff00; margin: 4px 0; text-transform: uppercase; }
+    .lock-input { width: 80%; background: #222; border: 1px solid #444; color: #fff; font-size: 12px; text-align: center; border-radius: 5px; padding: 2px; margin: 5px 0; }
+
+    /* ড্যাশবোর্ড (VIP HACK) */
+    #pass-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0, 0, 0, 0.98); z-index: 99999999; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+    .brand-title { color: #00ffff; font-size: 28px; font-weight: 900; margin-bottom: 30px; text-transform: uppercase; text-shadow: 0 0 15px #00ffff; letter-spacing: 2px; }
+    .pass-box { background: #080a10; border: 2px solid #00ffff; padding: 30px; border-radius: 15px; box-shadow: 0 0 30px #00ffff; text-align: center; }
+    .pass-box input { background: #000; border: 1px solid #00ffff; color: #00ffff; padding: 12px; border-radius: 5px; text-align: center; font-size: 18px; margin-bottom: 15px; width: 220px; outline: none; }
+    .pass-box button { background: #00ffff; color: #000; border: none; padding: 12px 30px; border-radius: 5px; font-weight: bold; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; }
+    
+    #menu-wrapper, #floating-panel, #panel-content { position: fixed; z-index: 88888888; touch-action: none; }
+    @keyframes rainbow { 0%, 100% { border-color: #ff0000; box-shadow: 0 0 10px #ff0000; } 50% { border-color: #00ffff; box-shadow: 0 0 10px #00ffff; } }
+    @keyframes blink-glow { 0% { opacity: 1; text-shadow: 0 0 10px currentColor, 0 0 20px currentColor; } 50% { opacity: 0.4; text-shadow: none; } 100% { opacity: 1; text-shadow: 0 0 10px currentColor, 0 0 20px currentColor; } }
+    
+    #toggle-nav-btn, #floating-panel { width: 60px; height: 60px; background: #000; color: #fff; border: 3px solid; border-radius: 50%; animation: rainbow 5s infinite; cursor: move; font-weight: bold; font-size: 10px; display: flex; align-items: center; justify-content: center; text-align: center; }
+    #nav-container { display: none; flex-direction: column; gap: 8px; background: rgba(0, 0, 0, 0.9); padding: 12px; border: 2px solid #00ffff; border-radius: 12px; box-shadow: 0 0 15px #00ffff; }
+    .nav-btn-custom { padding: 10px 20px; background: #080a10; color: #00ffff; border: 1px solid #00ffff; border-radius: 6px; font-weight: bold; cursor: pointer; text-transform: uppercase; font-size: 11px; }
+    
+    #panel-content { display: none; width: 230px; background: rgba(8, 10, 16, 0.95); border: 3px solid #00ffff; border-radius: 12px; padding: 15px; color: white; box-shadow: 0 0 20px #00ffff; }
+    .panel-title { text-align: center; color: #00ffff; font-size: 17px; font-weight: 900; margin-bottom: 10px; text-transform: uppercase; }
+    #res-box { background:#000; text-align:center; border: 1px solid #00ffff; border-radius:5px; padding: 10px; margin-bottom: 10px; }
+    #res { font-size: 34px; font-weight: 900; animation: blink-glow 1.5s infinite; text-transform: uppercase; }
+    .res-big { color: #00ff00; } .res-small { color: #ff0000; }
+    .res-note { font-size: 9px; color: #ffcc00; margin-top: 5px; text-align: center; font-weight: bold; font-style: italic; }
+    .btn { padding: 12px 0; border-radius: 8px; border: none; color: white; font-weight: bold; cursor: pointer; font-size: 16px; }
+    .green { background: #059669; } .red { background: #dc2626; } .default { background: #7c3aed; }
+    .zero-btn { grid-column: 2; }
+</style>
+</head>
+<body>
+
+    <div class="card" id="draggable">
+        <div class="timer" id="timer">30s</div>
+        <div class="title">MR, TRADER</div>
+        <input type="text" id="passInput" class="lock-input" placeholder="পাসওয়ার্ড দিন" oninput="verify(this.value)">
+        <div class="period-box" id="displayPeriod" style="display:none;">---</div>
+        <div class="big-small" id="resultType">---</div>
+        <div style="font-size: 9px; color: #888;" id="pNum">P: ---</div>
+    </div>
+
+    <div id="pass-overlay">
+        <div class="brand-title">MR. TRADER VIP HACK</div>
+        <div class="pass-box">
+            <h2 style="color: #00ffff; margin-bottom: 20px;">ACCESS</h2>
+            <input type="password" id="pass-input" placeholder="ENTER PASSWORD">
+            <br>
+            <button onclick="checkPass()">UNLOCK</button>
+        </div>
+    </div>
+
+    <div id="app-content" style="display: none;">
+        <iframe id="game-frame" src="https://dkwin9.com/#/register?invitationCode=514421991352" title="Game"></iframe>
+
+        <div id="menu-wrapper" style="bottom: 20px; left: 20px;">
+            <button id="toggle-nav-btn">MENU</button>
+            <div id="nav-container">
+                <button class="nav-btn-custom" onclick="changeSite(0)">DKWIN</button>
+                <button class="nav-btn-custom" onclick="changeSite(1)">HGNICE</button>
+                <button class="nav-btn-custom" onclick="changeSite(2)">BDWIN24</button>
+            </div>
+        </div>
+        
+        <div id="floating-panel" style="bottom: 100px; right: 20px;">VIP<br>HACK</div>
+        
+        <div id="panel-content" style="bottom: 180px; right: 20px;">
+            <div class="panel-title">MR. TRADER VIP HACK</div>
+            <div id="res-box"><div id="res">--</div></div>
+            <div class="res-note">বিঃ দ্রঃ সঠিক সিগনাল পেতে আপনার গেমের সর্বশেষ নাম্বার এবং তার আগের নাম্বার ইনপুট দিন।</div>
+            <div class="input-grid" id="grid" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:15px;"></div>
+        </div>
+    </div>
+
+</body>
+
+<script>
+    // --- প্যানেল ১: VIP HACK লজিক ---
+    const passwords = ["KAZI157649", "IRFAN1287", "irfan1287"];
+    
+    function checkPass() {
+        const inputPass = document.getElementById('pass-input').value;
+        if (!localStorage.getItem("installDate")) localStorage.setItem("installDate", new Date().getTime());
+        const installDate = parseInt(localStorage.getItem("installDate"));
+        const timeDiff = Math.floor((new Date().getTime() - installDate) / (1000 * 60 * 60 * 24));
+        const passIndex = Math.floor(timeDiff / 2) % passwords.length;
+        
+        if(inputPass === passwords[passIndex]) {
+            sessionStorage.setItem("isLoggedIn", "true");
+            document.getElementById('pass-overlay').style.display = 'none';
+            document.getElementById('app-content').style.display = 'block';
+        } else {
+            alert("ভুল পাসওয়ার্ড!");
+        }
+    }
+
+    if(sessionStorage.getItem("isLoggedIn") === "true") { 
+        document.getElementById('pass-overlay').style.display = 'none'; 
+        document.getElementById('app-content').style.display = 'block'; 
+    }
+
+    const sites = ["https://dkwin9.com/#/register?invitationCode=332151935695", "https://hgnice0.com/#/register?invitationCode=682521867456", "https://13bdwin24.com/register?inviteCode=TBM3HGN&from=web"];
+    function changeSite(i) { document.getElementById('game-frame').src = sites[i]; document.getElementById('nav-container').style.display = 'none'; }
+    document.getElementById('toggle-nav-btn').onclick = () => { const nav = document.getElementById('nav-container'); nav.style.display = (nav.style.display === 'flex') ? 'none' : 'flex'; };
+    document.getElementById('floating-panel').onclick = () => { const p = document.getElementById('panel-content'); p.style.display = (p.style.display === 'block') ? 'none' : 'block'; };
+
+    const matrix = [['B','B','S','B','B','S','B','B','S','S'],['B','S','B','B','B','B','S','B','S','S'],['S','S','B','B','B','S','S','B','B','S'],['B','S','B','B','B','S','B','S','B','B'],['S','B','S','S','S','B','S','S','B','B'],['S','S','B','S','B','S','B','B','B','B'],['B','B','S','S','S','S','B','B','S','B'],['S','B','B','B','B','S','S','B','B','S'],['S','S','S','S','S','B','S','S','B','B'],['B','S','S','S','S','B','S','S','S','S']];
+    let inputs = [];
+    [1,2,3,4,5,6,7,8,9,0].forEach(i => {
+        let num = (i === 0) ? 0 : i;
+        let b = document.createElement('button'); b.innerText = num; b.className = 'btn ' + ([1,3,7,9].includes(num) ? 'green' : [2,4,6,8].includes(num) ? 'red' : 'default'); if(num === 0) b.classList.add('zero-btn');
+        b.onclick = () => { inputs.push(num); if(inputs.length === 2) { const r = document.getElementById('res'); const val = (matrix[inputs[1]][inputs[0]] === 'B') ? 'BIG' : 'SMALL'; r.innerText = val; r.className = (val === 'BIG') ? 'res-big' : 'res-small'; inputs = []; } };
+        document.getElementById('grid').appendChild(b);
+    });
+
+    // --- প্যানেল ২: MR. TRADER কার্ড লজিক ---
+    let isUnlocked = false;
+    function verify(val) {
+        if (val.trim() === "KAZI157649K") {
+            isUnlocked = true;
+            document.getElementById('passInput').style.display = 'none';
+            document.getElementById('displayPeriod').style.display = 'block';
+        }
+    }
+
+    const patternMap = { 1: 4, 6: 8, 8: 6, 9: 6, 4: 1, 5: 9, 7: 6, 2: 7, 3: 2, 0: 5 };
+    function getAutoPeriod() {
+        let now = new Date();
+        let sixAM = new Date(); sixAM.setHours(6, 0, 0, 0);
+        if (now < sixAM) sixAM.setDate(sixAM.getDate() - 1);
+        return 50001 + Math.floor((now - sixAM) / 30000);
+    }
+
+    setInterval(() => {
+        let now = Date.now();
+        document.getElementById('timer').innerText = (30 - Math.floor((now / 1000) % 30)) + "s";
+        if (isUnlocked) {
+            let period = getAutoPeriod();
+            let num = patternMap[period % 10] ?? Math.floor(Math.random() * 10);
+            if (Math.floor(now / 90000) % 2 === 1) num = 9 - num;
+            document.getElementById('displayPeriod').innerText = "P: " + period;
+            document.getElementById('pNum').innerText = "ID: " + period;
+            document.getElementById('resultType').innerText = (num >= 5) ? "BIG" : "SMALL";
+        }
+    }, 100);
+
+    // --- ড্র্যাগিং লজিক (সব প্যানেলের জন্য) ---
+    function enableDrag(el) {
+        el.onmousedown = el.ontouchstart = (e) => {
+            let ev = e.type === "mousedown" ? e : e.touches[0];
+            let pos3 = ev.clientX, pos4 = ev.clientY;
+            const move = (e) => {
+                let ev = e.type === "mousemove" ? e : e.touches[0];
+                el.style.top = (el.offsetTop - (pos4 - ev.clientY)) + "px";
+                el.style.left = (el.offsetLeft - (pos3 - ev.clientX)) + "px";
+                pos3 = ev.clientX; pos4 = ev.clientY;
+            };
+            document.onmousemove = document.ontouchmove = move;
+            document.onmouseup = document.ontouchend = () => { document.onmousemove = document.ontouchmove = null; };
+        };
+    }
+    enableDrag(document.getElementById('draggable'));
+    enableDrag(document.getElementById('menu-wrapper'));
+    enableDrag(document.getElementById('floating-panel'));
+    enableDrag(document.getElementById('panel-content'));
+</script>
+</body>
+  </html>
